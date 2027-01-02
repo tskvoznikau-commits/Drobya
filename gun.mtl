@@ -1,0 +1,15 @@
+newmtl wood
+Kd 0.549 0.243 0.094
+newmtl black
+Kd 0.086 0.086 0.094
+newmtl metal
+Kd 0.176 0.176 0.196
+newmtl red
+Kd 0.922 0.039 0.039
+Ke 0.922 0 0
+newmtl glass
+Kd 0.667 0.078 0.176
+newmtl gold
+Kd 0.882 0.667 0.118
+newmtl white
+Kd 1.000 0.745 0.745
