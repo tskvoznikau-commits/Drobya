@@ -1,0 +1,46 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        env:
+          L: ${{ secrets.UNITY_LICENSE }}
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          ok=0
+          [ -n "$L" ] || { echo "::error::Secret UNITY_LICENSE is empty"; ok=1; }
+          [ -n "$E" ] || { echo "::error::Secret UNITY_EMAIL is empty"; ok=1; }
+          [ -n "$P" ] || { echo "::error::Secret UNITY_PASSWORD is empty"; ok=1; }
+          exit $ok
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Arrange project folders
+        run: |
+          mkdir -p App/ProjectSettings App/Packages App/Assets/Scripts App/Assets/Editor App/Assets/Resources
+          cp ProjectVersion.txt App/ProjectSettings/
+          cp manifest.json App/Packages/
+          cp icon.png link.xml App/Assets/
+          cp Game.cs App/Assets/Scripts/
+          cp Build.cs App/Assets/Editor/
+          cp *.obj gun.mtl menu.ogg App/Assets/Resources/
+          cp menubg.jpg title.png App/Assets/Resources/
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: App
+          targetPlatform: Android
+          buildMethod: Builder.Android
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/**/*.apk
